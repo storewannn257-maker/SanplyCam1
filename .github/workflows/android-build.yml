@@ -1,0 +1,42 @@
+
+name: SnaplyCam Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SnaplyCam-Phase2-Source.zip'
+      - '.github/workflows/android-build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract SnaplyCam source
+        run: unzip -o SnaplyCam-Phase2-Source.zip -d .
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug APK
+        working-directory: SnaplyCam
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnaplyCam-debug-apk
+          path: SnaplyCam/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
